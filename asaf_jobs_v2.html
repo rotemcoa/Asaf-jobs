@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>חיפוש משרות - אסף</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --primary: #1e3a5f;
+      --primary-hover: #152b47;
+      --accent: #0f766e;
+      --accent-bg: #e6f4f1;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --gold: #b45309;
+      --gold-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 10px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Heebo", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    button, input, select, textarea { font-family: inherit; font-size: 0.94rem; }
+    .hidden { display: none !important; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover:not(:disabled) { background: #0c5f58; }
+    .btn-success { background: var(--success-bg); color: var(--success); border-color: #bbf7d0; }
+    .btn-success:hover:not(:disabled) { background: #bbf7d0; }
+    .btn-gold { background: var(--gold-bg); color: var(--gold); border-color: #fde68a; }
+    .btn-gold:hover:not(:disabled) { background: #fde68a; }
+    .btn-danger-ghost { background: #fff; color: var(--danger); border-color: #fecaca; }
+    .btn-danger-ghost:hover:not(:disabled) { background: var(--danger-bg); }
+    .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+    .btn-outline:hover:not(:disabled) { background: var(--surface-alt); border-color: #cbd5e1; }
+    .btn-sm { padding: 6px 11px; font-size: 0.85rem; }
+    .btn-full { width: 100%; }
+
+    /* Login */
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #1e3a5f, #0f766e);
+    }
+    .login-card {
+      background: var(--surface);
+      width: 100%;
+      max-width: 390px;
+      padding: 30px;
+      border-radius: 14px;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.2);
+    }
+    .login-card h1 { margin: 0 0 6px; font-size: 1.45rem; color: var(--primary); }
+    .login-card p { margin: 0 0 20px; color: var(--muted); font-size: 0.9rem; }
+    .field { margin-bottom: 13px; }
+    .field label { display: block; font-size: 0.86rem; font-weight: 600; margin-bottom: 5px; }
+    .input {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+    .input:focus { outline: none; border-color: var(--primary); }
+    .error-msg {
+      background: var(--danger-bg);
+      color: var(--danger);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      margin-bottom: 12px;
+    }
+
+    /* Header */
+    .topbar {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 { margin: 0; font-size: 1.2rem; }
+    .topbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .topbar-btn-ghost {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.24);
+    }
+    .topbar-btn-ghost:hover:not(:disabled) { background: rgba(255,255,255,0.2); }
+
+    /* Thin Status Bar */
+    .status-strip {
+      background: #eef2f6;
+      border-bottom: 1px solid var(--border);
+      padding: 7px 22px;
+      font-size: 0.83rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-left: 5px;
+      background: #f59e0b;
+    }
+    .dot.live { background: #22c55e; }
+
+    /* Tabs (Only 2!) */
+    .tabs {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 22px;
+      display: flex;
+      gap: 8px;
+    }
+    .tab-btn {
+      padding: 13px 16px;
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .count-pill {
+      background: var(--bg);
+      color: var(--text);
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+    .tab-btn.active .count-pill { background: var(--primary); color: #fff; }
+
+    /* Layout */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 20px 48px;
+    }
+
+    /* Compact Filter Bar (4 controls only) */
+    .filter-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1.3fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+    .check-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      padding: 0 6px;
+    }
+
+    /* Job Cards */
+    .jobs-list { display: grid; gap: 12px; }
+    .job-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-right: 4px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+    .job-card.is-relevant {
+      border-right-color: #d97706;
+      background: #fffdf7;
+    }
+    .job-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .job-head h3 { margin: 0 0 3px; font-size: 1.08rem; color: var(--primary); }
+    .job-org { font-size: 0.92rem; font-weight: 600; color: var(--text); }
+
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 9px 0; }
+    .badge {
+      font-size: 0.77rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .badge-mgmt { background: var(--gold-bg); color: var(--gold); border-color: #fde68a; }
+    .badge-match { background: var(--accent-bg); color: var(--accent); border-color: #99f6e4; }
+    .badge-manual { background: #ede9fe; color: #5b21b6; border-color: #ddd6fe; }
+
+    .job-summary { margin: 6px 0 10px; font-size: 0.92rem; color: #334155; }
+    .job-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+    .job-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .job-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    /* Tracker Table */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .panel-head h2 { margin: 0; font-size: 1.05rem; color: var(--primary); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.89rem; }
+    th, td { text-align: right; padding: 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { background: var(--surface-alt); color: var(--primary); font-weight: 700; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal {
+      background: var(--surface);
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-head h2 { margin: 0; font-size: 1.12rem; color: var(--primary); }
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .settings-block {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .settings-block:last-child { border-bottom: none; }
+    .settings-block h3 { margin: 0 0 8px; font-size: 0.96rem; color: var(--primary); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip {
+      font-size: 0.8rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+      background: var(--accent-bg);
+      color: var(--accent);
+    }
+    .chip-neg { background: var(--danger-bg); color: var(--danger); }
+    .chip-dom { background: #e0e7ff; color: #1e3a8a; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      background: #1e293b;
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s;
+      pointer-events: none;
+      z-index: 2000;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 780px) {
+      .filter-bar { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================
+       מסך התחברות
+       ====================================================================== -->
+  <section id="loginView" class="login-screen">
+    <div class="login-card">
+      <h1>חיפוש משרות - אסף</h1>
+      <p>כניסה מאובטחת למערכת האישית</p>
+      <div id="loginErr" class="error-msg hidden"></div>
+
+      <form id="loginForm">
+        <div class="field">
+          <label for="uInput">שם משתמש</label>
+          <input id="uInput" class="input" type="text" required autocomplete="username" />
+        </div>
+        <div class="field">
+          <label for="pInput">סיסמה</label>
+          <input id="pInput" class="input" type="password" required autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">כניסה</button>
+      </form>
+
+      <div style="margin-top:16px; padding-top:14px; border-top:1px dashed var(--border);">
+        <button type="button" class="btn btn-outline btn-sm btn-full" onclick="quickFill('asaf', 'asaf2026')">
+          מילוי מהיר (אסף - מנהל)
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       המערכת הראשית
+       ====================================================================== -->
+  <div id="appView" class="hidden">
+    <header class="topbar">
+      <div class="brand">
+        <h1>חיפוש משרות - אסף</h1>
+      </div>
+      <div class="topbar-actions">
+        <button id="scrapeBtn" class="btn btn-accent btn-sm" onclick="runScrape()">🔄 גרוף עכשיו</button>
+        <button id="addJobBtn" class="btn topbar-btn-ghost btn-sm" onclick="openModal('addJobModal')">➕ הוסף משרה</button>
+        <button class="btn topbar-btn-ghost btn-sm" onclick="openModal('settingsModal')">⚙️ הגדרות</button>
+        <button class="btn topbar-btn-ghost btn-sm" onclick="logout()">יציאה</button>
+      </div>
+    </header>
+
+    <div class="status-strip">
+      <div>
+        <span id="connDot" class="dot"></span>
+        <span id="connLabel">מצב מקומי (הדגמה)</span>
+        • גריפה אחרונה: <strong id="lastRunLabel">—</strong>
+        • תזמון אוטומטי: כל יום 06:00
+      </div>
+      <div id="userRoleStrip"></div>
+    </div>
+
+    <!-- 2 טאבים בלבד -->
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="board" onclick="switchTab('board')">
+        לוח משרות <span class="count-pill" id="boardCount">0</span>
+      </button>
+      <button class="tab-btn" data-tab="tracker" onclick="switchTab('tracker')">
+        מעקב הגשות <span class="count-pill" id="trackerCount">0</span>
+      </button>
+    </nav>
+
+    <main class="container">
+      <!-- טאב 1: לוח משרות (ללא משרות שהוגשו או נדחו) -->
+      <section id="tab-board">
+        <div class="filter-bar">
+          <input id="fSearch" class="input" type="text" placeholder="חיפוש חופשי (תפקיד, משרד, ארגון)..." oninput="renderBoard()" />
+          <select id="fRegion" class="input" onchange="renderBoard()">
+            <option value="all">כל האזורים</option>
+            <option value="ירושלים">ירושלים</option>
+            <option value="מרכז">אזור המרכז</option>
+          </select>
+          <select id="fCategory" class="input" onchange="renderBoard()">
+            <option value="all">כל המקורות</option>
+            <option value="נציבות שירות המדינה (קבוע)">נציבות - קבוע</option>
+            <option value="נציבות שירות המדינה (מילוי מקום)">נציבות - מילוי מקום</option>
+            <option value="עיריות ורשויות">עיריות ורשויות</option>
+            <option value="חברות ממשלתיות וכלכליות">חברות ממשלתיות וכלכליות</option>
+            <option value="הוזן ידנית">הוזן ידנית (למידה)</option>
+          </select>
+          <label class="check-inline">
+            <input id="fMgmt" type="checkbox" onchange="renderBoard()" />
+            ניהול עובדים
+          </label>
+        </div>
+
+        <div id="jobsList" class="jobs-list"></div>
+      </section>
+
+      <!-- טאב 2: מעקב הגשות בלבד -->
+      <section id="tab-tracker" class="hidden">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>משרות שהגשתי אליהן מועמדות</h2>
+            <button class="btn btn-outline btn-sm" onclick="exportTrackerCSV()">📥 ייצוא לאקסל (CSV)</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>משרה וארגון</th>
+                  <th>שלב בתהליך</th>
+                  <th>תאריך הגשה / עדכון</th>
+                  <th>הערות מעקב</th>
+                  <th>קישור ישיר</th>
+                  <th>פעולה</th>
+                </tr>
+              </thead>
+              <tbody id="trackerBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ======================================================================
+       חלונית הוספת משרה ידנית (ולמידת מנוע)
+       ====================================================================== -->
+  <div id="addJobModal" class="modal-backdrop hidden" onclick="backdropClose(event, 'addJobModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>➕ הוספת משרה שמצאת (ללמידת המנוע)</h2>
+        <button class="close-btn" onclick="closeModal('addJobModal')">×</button>
+      </div>
+      <p style="margin:0 0 14px; font-size:0.86rem; color:var(--muted);">
+        הזנת משרה שמצאת מלמדת את המערכת את מילות המפתח והארגונים שאתה מחפש, ואם מדובר באתר חדש — היא שומרת אותו להוספה לסקרייפר.
+      </p>
+      <form id="addJobForm">
+        <div class="field">
+          <label>כותרת המשרה *</label>
+          <input id="mTitle" class="input" type="text" placeholder="למשל: מנהל/ת אגף אסטרטגיה ומדיניות" required />
+        </div>
+        <div class="field">
+          <label>ארגון / משרד / עירייה *</label>
+          <input id="mOrg" class="input" type="text" placeholder="למשל: רשות החברות הממשלתיות / עיריית ירושלים" required />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="field">
+            <label>אזור</label>
+            <select id="mRegion" class="input">
+              <option value="ירושלים">ירושלים</option>
+              <option value="מרכז">אזור המרכז</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>דרג / בכירות</label>
+            <select id="mSeniority" class="input">
+              <option value="בכיר">בכיר (אגף / סמנכ"ל)</option>
+              <option value="ניהול ביניים">ניהול ביניים (מחלקה / תחום)</option>
+              <option value="מקצועי בכיר">מקצועי בכיר / יועץ</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>קישור ישיר לתיאור המשרה או לקובץ PDF *</label>
+          <input id="mUrl" class="input" type="url" placeholder="https://.../tender_12345.pdf או עמוד משרה ספציפי" required />
+        </div>
+        <div class="field">
+          <label>תיאור קצר (אופציונלי)</label>
+          <input id="mSummary" class="input" type="text" placeholder="שורה על מה מעניין במשרה או תנאי סף" />
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px;">
+          <label class="check-inline" style="padding:0;">
+            <input id="mMgmt" type="checkbox" /> כולל ניהול עובדים
+          </label>
+          <label class="check-inline" style="padding:0;">
+            <input id="mApplied" type="checkbox" /> כבר הגשתי מועמדות (העבר ישירות ל"מעקב הגשות")
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">שמור משרה ועדכן למידת מנוע</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       חלונית הגדרות קומפקטית (חיבור חי, למידה, יומן, משתמשים)
+       ====================================================================== -->
+  <div id="settingsModal" class="modal-backdrop hidden" onclick="backdropClose(event, 'settingsModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>⚙️ הגדרות, חיבור לאינטרנט ולמידת מנוע</h2>
+        <button class="close-btn" onclick="closeModal('settingsModal')">×</button>
+      </div>
+
+      <!-- 1. חיבור פיד חי -->
+      <div class="settings-block">
+        <h3>1. חיבור למנוע הגריפה האוטומטי (jobs.json)</h3>
+        <div style="display:flex; gap:8px;">
+          <input id="sFeedUrl" class="input" type="url" placeholder="https://raw.githubusercontent.com/USER/REPO/main/data/jobs.json" />
+          <button class="btn btn-primary btn-sm admin-only" onclick="saveFeedUrl()">שמור</button>
+        </div>
+      </div>
+
+      <!-- 2. פרופיל למידה -->
+      <div class="settings-block">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <h3>2. מה המנוע למד עליך (מתעדכן אוטומטית)</h3>
+          <button class="btn btn-outline btn-sm" onclick="exportLearningProfile()">⬇️ ייצא פרופיל לסקרייפר (JSON)</button>
+        </div>
+        <div style="font-size:0.82rem; color:var(--muted); margin-top:4px;">מילים שקיבלו חיזוק (מהגשות, רלוונטי והוספה ידנית):</div>
+        <div id="learnedPosChips" class="chips"></div>
+        <div style="font-size:0.82rem; color:var(--muted); margin-top:10px;">אתרים חדשים מהזנה ידנית (להוספה לסקרייפר):</div>
+        <div id="suggestedDomainsChips" class="chips"></div>
+      </div>
+
+      <!-- 3. יומן קצר -->
+      <div class="settings-block">
+        <h3>3. יומן גריפות אחרונות (5 אחרונות)</h3>
+        <div id="shortLogsList" style="font-size:0.83rem; color:var(--text);"></div>
+      </div>
+
+      <!-- 4. משתמשים וגיבוי -->
+      <div class="settings-block">
+        <h3>4. ניהול גישה (משתמשים) וגיבוי</h3>
+        <div class="admin-only" style="display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap;">
+          <input id="newU" class="input" style="flex:1; min-width:110px;" placeholder="שם משתמש" />
+          <input id="newP" class="input" style="flex:1; min-width:110px;" type="password" placeholder="סיסמה" />
+          <select id="newR" class="input" style="width:auto;">
+            <option value="viewer">צפייה</option>
+            <option value="admin">מנהל</option>
+          </select>
+          <button class="btn btn-accent btn-sm" onclick="addUser()">הוסף</button>
+        </div>
+        <div id="usersList" style="font-size:0.85rem; margin-bottom:12px;"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="exportBackup()">💾 גיבוי מלא</button>
+          <label class="btn btn-outline btn-sm" style="margin:0;">
+            📂 שחזור גיבוי
+            <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'asaf_jobs_v2_state';
+    const COOLDOWN_SEC = 30;
+    const KNOWN_SCRAPER_DOMAINS = [
+      'gov.il', 'mrp.gov.il', 'jerusalem.muni.il', 'tel-aviv.gov.il',
+      'nta.co.il', 'jet.gov.il', 'jda.gov.il'
+    ];
+    const STOP_WORDS = new Set([
+      'של', 'את', 'עם', 'על', 'אל', 'מן', 'גם', 'או', 'כי', 'אם', 'לא', 'כן',
+      'היא', 'הוא', 'בנושא', 'בתחום', 'למשרד', 'משרד', 'חברת', 'החברה', 'רשות',
+      'אזור', 'המרכז', 'ירושלים', 'מילוי', 'מקום', 'מכרז', 'פומבי', 'משרה', 'בכיר', 'בכירה'
+    ]);
+
+    function hashPass(str) {
+      let h = 5381;
+      for (let i = 0; i < str.length; i++) h = ((h << 5) + h) + str.charCodeAt(i);
+      return 'h_' + Math.abs(h & h).toString(16);
+    }
+
+    // בדיקת QA: פסילת קישורי דף בית כללי בלבד
+    function isValidDeepLink(urlStr) {
+      try {
+        const u = new URL(urlStr);
+        const cleanPath = u.pathname.replace(/\/+$/, '');
+        if (!cleanPath || cleanPath === '/he' || cleanPath === '/en') return false;
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function isPdfLink(urlStr) {
+      return String(urlStr || '').toLowerCase().split('?')[0].endsWith('.pdf');
+    }
+
+    const INITIAL_STATE = {
+      users: [
+        { username: 'asaf', passHash: hashPass('asaf2026'), role: 'admin' }
+      ],
+      liveFeedUrl: '',
+      lastRun: '21/12/2026 06:00',
+      learnedProfile: {
+        positiveWeights: { 'מדיניות': 3, 'אסטרטגיה': 3, 'אגף': 2, 'ניהול': 2, 'רגולציה': 2, 'תקציב': 2, 'פרויקטים': 2 },
+        negativeWeights: { 'סטודנט': 3, 'משמרות': 3, 'מזכירות': 3 },
+        suggestedDomains: []
+      },
+      logs: [
+        { time: '21/12/2026 06:00', type: 'אוטומטי 06:00', added: 4, msg: 'הצלחה (נתוני הדגמה - מוכן לחיבור GitHub)' }
+      ],
+      jobs: [
+        {
+          id: 'csc_88412',
+          title: 'מנהל/ת אגף תכנון מדיניות ואסטרטגיה',
+          org: 'משרד האוצר - אגף התקציבים',
+          category: 'נציבות שירות המדינה (קבוע)',
+          region: 'ירושלים',
+          seniority: 'בכיר',
+          hasManagement: true,
+          summary: 'הובלת צוות כלכלנים ויועצי מדיניות, גיבוש רפורמות מבניות ועבודה מול מנכ"לים וועדות הכנסת. ניהול ישיר של 8 עובדים.',
+          deadline: '2026-12-31',
+          publishedAt: 'היום 06:00',
+          detailUrl: 'https://www.gov.il/he/departments/publications/Call_for_bids/tender-policy-strategy-88412',
+          status: 'new',
+          notes: '',
+          updatedAt: ''
+        },
+        {
+          id: 'eden_4409',
+          title: 'סמנכ"ל/ית תפעול ופרויקטים עירוניים',
+          org: 'החברה הכלכלית לפיתוח ירושלים (עדן)',
+          category: 'חברות ממשלתיות וכלכליות',
+          region: 'ירושלים',
+          seniority: 'בכיר',
+          hasManagement: true,
+          summary: 'ניהול מערך פרויקטים ותקציבי פיתוח עירוניים, הובלת ראשי צוותים והתנהלות מול משרדי ממשלה ודירקטוריון.',
+          deadline: '2027-01-05',
+          publishedAt: 'היום 06:00',
+          detailUrl: 'https://www.jerusalem.muni.il/media/tenders/eden-vp-operations-4409.pdf',
+          status: 'relevant',
+          notes: '',
+          updatedAt: ''
+        },
+        {
+          id: 'csc_mm_912',
+          title: 'מנהל/ת מחלקת תכנון תחבורה ציבורית (מילוי מקום)',
+          org: 'משרד התחבורה והבטיחות בדרכים',
+          category: 'נציבות שירות המדינה (מילוי מקום)',
+          region: 'ירושלים',
+          seniority: 'ניהול ביניים',
+          hasManagement: true,
+          summary: 'ניהול צוות תכנון קווי תחבורה ציבורית במטרופולין ירושלים ועבודה מול רשויות מקומיות. מילוי מקום ל-9 חודשים עם אופציה.',
+          deadline: '2026-12-28',
+          publishedAt: 'היום 06:00',
+          detailUrl: 'https://www.gov.il/BlobFolder/rfp/mot_public_transport_912/he/tender_912.pdf',
+          status: 'new',
+          notes: '',
+          updatedAt: ''
+        },
+        {
+          id: 'tlv_3301',
+          title: 'מנהל/ת מחלקת תקציבים ופיתוח ארגוני',
+          org: 'עיריית תל אביב-יפו',
+          category: 'עיריות ורשויות',
+          region: 'מרכז',
+          seniority: 'ניהול ביניים',
+          hasManagement: true,
+          summary: 'ניהול צוות של 5 רפרנטים כלכליים, בניית תקציב אגפי והובלת תהליכי התייעלות ומדידת ביצועים.',
+          deadline: '2027-01-04',
+          publishedAt: 'אתמול 06:00',
+          detailUrl: 'https://www.tel-aviv.gov.il/About/Jobs/Pages/TenderDetails.aspx?id=3301',
+          status: 'new',
+          notes: '',
+          updatedAt: ''
+        },
+        {
+          id: 'gca_5021',
+          title: 'ראש תחום בכיר רגולציה וממשל תאגידי',
+          org: 'רשות החברות הממשלתיות',
+          category: 'חברות ממשלתיות וכלכליות',
+          region: 'מרכז',
+          seniority: 'ניהול ביניים',
+          hasManagement: true,
+          summary: 'ליווי ופיקוח על חברות ממשלתיות בתחומי התשתיות והתחבורה והובלת צוות רפרנטים.',
+          deadline: '2026-12-29',
+          publishedAt: 'לפני יומיים',
+          detailUrl: 'https://www.gov.il/he/departments/publications/Call_for_bids/gca-regulation-5021',
+          status: 'applied',
+          notes: 'הוגשו קו"ח ומסמכים בפורטל',
+          updatedAt: '2026-12-20'
+        }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(INITIAL_STATE));
+    }
+
+    let state = loadState();
+    let currentUser = null;
+    let cooldownLeft = 0;
+    let cooldownInt = null;
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 3000);
+    }
+
+    // ---- Auth ----
+    function quickFill(u, p) {
+      document.getElementById('uInput').value = u;
+      document.getElementById('pInput').value = p;
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const u = document.getElementById('uInput').value.trim();
+      const p = document.getElementById('pInput').value;
+      const found = state.users.find(x => x.username === u && x.passHash === hashPass(p));
+      const err = document.getElementById('loginErr');
+      if (!found) {
+        err.textContent = 'שם משתמש או סיסמה שגויים.';
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+      currentUser = found;
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('appView').classList.remove('hidden');
+      applyPermissions();
+      refreshAll();
+    });
+
+    function logout() {
+      currentUser = null;
+      document.getElementById('appView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+      document.getElementById('pInput').value = '';
+    }
+
+    function applyPermissions() {
+      const isAdmin = currentUser && currentUser.role === 'admin';
+      document.getElementById('userRoleStrip').textContent =
+        `מחובר: ${currentUser.username} (${isAdmin ? 'מנהל' : 'צפייה בלבד'})`;
+      document.querySelectorAll('.admin-only').forEach(el => el.style.display = isAdmin ? '' : 'none');
+      document.getElementById('scrapeBtn').disabled = !isAdmin;
+      document.getElementById('addJobBtn').disabled = !isAdmin;
+    }
+
+    // ---- Learning Engine (Zero-cost keyword & domain adaptation) ----
+    function extractKeywords(text) {
+      return String(text || '')
+        .replace(/[^\u0590-\u05FFa-zA-Z0-9\s]/g, ' ')
+        .split(/\s+/)
+        .map(w => w.trim().toLowerCase())
+        .filter(w => w.length >= 3 && !STOP_WORDS.has(w));
+    }
+
+    function learnFromJob(job, direction) {
+      // direction: +2 (manual add), +1 (relevant/applied), -1 (dismissed)
+      const words = extractKeywords(job.title + ' ' + job.org);
+      const pos = state.learnedProfile.positiveWeights;
+      const neg = state.learnedProfile.negativeWeights;
+
+      words.forEach(w => {
+        if (direction > 0) {
+          pos[w] = (pos[w] || 0) + direction;
+        } else {
+          if (!pos[w]) neg[w] = (neg[w] || 0) + 1;
+        }
+      });
+
+      // זיהוי דומיין חדש להוספה לסקרייפר
+      if (direction > 0 && job.detailUrl) {
+        try {
+          const host = new URL(job.detailUrl).hostname.replace(/^www\./, '');
+          const isKnown = KNOWN_SCRAPER_DOMAINS.some(d => host === d || host.endsWith('.' + d));
+          if (!isKnown && !state.learnedProfile.suggestedDomains.includes(host)) {
+            state.learnedProfile.suggestedDomains.push(host);
+          }
+        } catch {}
+      }
+    }
+
+    function computeMatchScore(job) {
+      const words = extractKeywords(job.title + ' ' + job.org + ' ' + job.summary);
+      let score = 0;
+      words.forEach(w => {
+        if (state.learnedProfile.positiveWeights[w]) score += Math.min(state.learnedProfile.positiveWeights[w], 4);
+        if (state.learnedProfile.negativeWeights[w]) score -= 2;
+      });
+      if (job.hasManagement) score += 2;
+      return score;
+    }
+
+    // ---- Tabs & Modals ----
+    function switchTab(tab) {
+      document.getElementById('tab-board').classList.toggle('hidden', tab !== 'board');
+      document.getElementById('tab-tracker').classList.toggle('hidden', tab !== 'tracker');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      if (tab === 'board') renderBoard();
+      if (tab === 'tracker') renderTracker();
+    }
+
+    function openModal(id) {
+      if (id === 'settingsModal') renderSettings();
+      document.getElementById(id).classList.remove('hidden');
+    }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function backdropClose(e, id) { if (e.target.id === id) closeModal(id); }
+
+    // ---- Render Board (ONLY new & relevant jobs; NEVER applied/interview/dismissed) ----
+    function refreshAll() {
+      const dot = document.getElementById('connDot');
+      const lbl = document.getElementById('connLabel');
+      if (state.liveFeedUrl) {
+        dot.classList.add('live');
+        lbl.textContent = 'מחובר לפיד חי באינטרנט';
+      } else {
+        dot.classList.remove('live');
+        lbl.textContent = 'מצב מקומי (הדגמה)';
+      }
+      document.getElementById('lastRunLabel').textContent = state.lastRun;
+
+      const boardJobs = state.jobs.filter(j => j.status === 'new' || j.status === 'relevant');
+      const trackedJobs = state.jobs.filter(j => j.status === 'applied' || j.status === 'interview');
+      document.getElementById('boardCount').textContent = boardJobs.length;
+      document.getElementById('trackerCount').textContent = trackedJobs.length;
+
+      renderBoard();
+      renderTracker();
+    }
+
+    function renderBoard() {
+      const q = document.getElementById('fSearch').value.trim().toLowerCase();
+      const region = document.getElementById('fRegion').value;
+      const cat = document.getElementById('fCategory').value;
+      const mgmtOnly = document.getElementById('fMgmt').checked;
+      const isAdmin = currentUser && currentUser.role === 'admin';
+
+      let list = state.jobs.filter(j => {
+        if (j.status !== 'new' && j.status !== 'relevant') return false;
+        if (region !== 'all' && j.region !== region) return false;
+        if (cat !== 'all' && j.category !== cat) return false;
+        if (mgmtOnly && !j.hasManagement) return false;
+        if (q && !(j.title + ' ' + j.org + ' ' + (j.summary || '')).toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      // רלוונטי קודם, ואז לפי ציון למידה
+      list.sort((a, b) => {
+        if (a.status === 'relevant' && b.status !== 'relevant') return -1;
+        if (b.status === 'relevant' && a.status !== 'relevant') return 1;
+        return computeMatchScore(b) - computeMatchScore(a);
+      });
+
+      const container = document.getElementById('jobsList');
+      if (list.length === 0) {
+        container.innerHTML = `<div class="panel" style="text-align:center; color:var(--muted); padding:32px;">
+          אין משרות פתוחות התואמות לסינון הנוכחי.
+        </div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(j => {
+        const score = computeMatchScore(j);
+        const pdf = isPdfLink(j.detailUrl);
+        const linkLabel = pdf ? '📄 פתח קובץ מכרז (PDF)' : '🔗 לתיאור המשרה המלא';
+
+        return `
+          <article class="job-card ${j.status === 'relevant' ? 'is-relevant' : ''}">
+            <div class="job-head">
+              <div>
+                <h3>${esc(j.title)}</h3>
+                <div class="job-org">${esc(j.org)}</div>
+              </div>
+              ${score >= 5 ? `<span class="badge badge-match">🎯 התאמה גבוהה לפרופיל</span>` : ''}
+            </div>
+
+            <div class="badges">
+              <span class="badge">📍 ${esc(j.region)}</span>
+              <span class="badge">${esc(j.seniority || 'לא צוין')}</span>
+              ${j.hasManagement ? '<span class="badge badge-mgmt">👥 ניהול עובדים</span>' : ''}
+              ${j.category === 'הוזן ידנית' ? '<span class="badge badge-manual">✍️ הוזן ידנית</span>' : ''}
+            </div>
+
+            ${j.summary ? `<p class="job-summary">${esc(j.summary)}</p>` : ''}
+
+            <div class="job-meta">
+              <span>מקור: ${esc(j.category)}</span>
+              <span>מועד אחרון: ${esc(j.deadline || 'פתוח')}</span>
+              <span>נגרף: ${esc(j.publishedAt || 'היום')}</span>
+            </div>
+
+            <div class="job-footer">
+              <a class="btn btn-primary btn-sm" href="${escAttr(j.detailUrl)}" target="_blank" rel="noopener noreferrer">${linkLabel}</a>
+
+              <div class="job-actions">
+                <button class="btn btn-success btn-sm" ${isAdmin ? `onclick="markApplied('${j.id}')"` : 'disabled'}>✅ הגשתי</button>
+                <button class="btn btn-gold btn-sm" ${isAdmin ? `onclick="toggleRelevant('${j.id}')"` : 'disabled'}>
+                  ${j.status === 'relevant' ? '★ מסומן רלוונטי' : '⭐ רלוונטי'}
+                </button>
+                <button class="btn btn-danger-ghost btn-sm" ${isAdmin ? `onclick="dismissJob('${j.id}')"` : 'disabled'}>✕ לא מתאים</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function markApplied(id) {
+      const job = state.jobs.find(j => j.id === id);
+      if (!job) return;
+      job.status = 'applied';
+      job.updatedAt = new Date().toISOString().slice(0, 10);
+      learnFromJob(job, 2);
+      saveState();
+      refreshAll();
+      toast('המשרה הועברה ל"מעקב הגשות" והפרופיל התעדכן!');
+    }
+
+    function toggleRelevant(id) {
+      const job = state.jobs.find(j => j.id === id);
+      if (!job) return;
+      if (job.status === 'relevant') {
+        job.status = 'new';
+      } else {
+        job.status = 'relevant';
+        learnFromJob(job, 1);
+      }
+      saveState();
+      refreshAll();
+      toast(job.status === 'relevant' ? 'סומן כרלוונטי — המנוע למד!' : 'הוסר סימון רלוונטי');
+    }
+
+    function dismissJob(id) {
+      const job = state.jobs.find(j => j.id === id);
+      if (!job) return;
+      job.status = 'dismissed';
+      learnFromJob(job, -1);
+      saveState();
+      refreshAll();
+      toast('המשרה הוסרה מהלוח');
+    }
+
+    // ---- Render Tracker (ONLY applied / interview) ----
+    function renderTracker() {
+      const tracked = state.jobs.filter(j => j.status === 'applied' || j.status === 'interview');
+      const tbody = document.getElementById('trackerBody');
+      const isAdmin = currentUser && currentUser.role === 'admin';
+
+      if (tracked.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:26px;">
+          עדיין לא הגשת מועמדות למשרות. לחיצה על "✅ הגשתי" בלוח המשרות תעביר את המשרה לכאן.
+        </td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = tracked.map(j => {
+        const pdf = isPdfLink(j.detailUrl);
+        return `
+          <tr>
+            <td>
+              <strong>${esc(j.title)}</strong><br />
+              <small style="color:var(--muted);">${esc(j.org)} • ${esc(j.region)}</small>
+            </td>
+            <td>
+              <select class="input" style="width:auto; padding:5px 8px;"
+                ${isAdmin ? `onchange="updateTrackStage('${j.id}', this.value)"` : 'disabled'}>
+                <option value="applied" ${j.status === 'applied' ? 'selected' : ''}>✅ הוגשה מועמדות</option>
+                <option value="interview" ${j.status === 'interview' ? 'selected' : ''}>🎯 בראיון / המשך תהליך</option>
+              </select>
+            </td>
+            <td>${esc(j.updatedAt || '—')}</td>
+            <td>
+              <input class="input" style="padding:5px 8px; font-size:0.84rem;"
+                value="${escAttr(j.notes || '')}" placeholder="הערה / תאריך ראיון..."
+                ${isAdmin ? `onchange="updateTrackNote('${j.id}', this.value)"` : 'disabled'} />
+            </td>
+            <td>
+              <a class="btn btn-outline btn-sm" href="${escAttr(j.detailUrl)}" target="_blank" rel="noopener noreferrer">
+                ${pdf ? '📄 PDF' : '🔗 משרה'}
+              </a>
+            </td>
+            <td>
+              <button class="btn btn-danger-ghost btn-sm" title="סגור תהליך / הסר"
+                ${isAdmin ? `onclick="dismissJob('${j.id}')"` : 'disabled'}>הסר</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateTrackStage(id, st) {
+      const job = state.jobs.find(j => j.id === id);
+      if (!job) return;
+      job.status = st;
+      job.updatedAt = new Date().toISOString().slice(0, 10);
+      saveState();
+      refreshAll();
+      toast('שלב התהליך עודכן');
+    }
+
+    function updateTrackNote(id, txt) {
+      const job = state.jobs.find(j => j.id === id);
+      if (!job) return;
+      job.notes = txt;
+      saveState();
+      toast('ההערה נשמרה');
+    }
+
+    // ---- Manual Job Addition ----
+    document.getElementById('addJobForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const title = document.getElementById('mTitle').value.trim();
+      const org = document.getElementById('mOrg').value.trim();
+      const region = document.getElementById('mRegion').value;
+      const seniority = document.getElementById('mSeniority').value;
+      const url = document.getElementById('mUrl').value.trim();
+      const summary = document.getElementById('mSummary').value.trim();
+      const hasManagement = document.getElementById('mMgmt').checked;
+      const applied = document.getElementById('mApplied').checked;
+
+      if (!isValidDeepLink(url)) {
+        toast('נא להזין קישור ישיר לתיאור המשרה או קובץ PDF (לא דף בית כללי)');
+        return;
+      }
+
+      const newJob = {
+        id: 'manual_' + Date.now(),
+        title,
+        org,
+        category: 'הוזן ידנית',
+        region,
+        seniority,
+        hasManagement,
+        summary,
+        deadline: 'לא צוין',
+        publishedAt: 'הוזן ידנית היום',
+        detailUrl: url,
+        status: applied ? 'applied' : 'relevant',
+        notes: '',
+        updatedAt: applied ? new Date().toISOString().slice(0, 10) : ''
+      };
+
+      state.jobs.unshift(newJob);
+      learnFromJob(newJob, 2);
+      saveState();
+      refreshAll();
+      e.target.reset();
+      closeModal('addJobModal');
+      toast('המשרה נוספה והמנוע עודכן לפי המשרה שמצאת!');
+    });
+
+    // ---- Scrape / Fetch Live JSON ----
+    async function runScrape() {
+      if (cooldownLeft > 0) return;
+      const btn = document.getElementById('scrapeBtn');
+      btn.disabled = true;
+      btn.textContent = '⏳ גורף...';
+
+      const now = new Date().toLocaleString('he-IL', {
+        day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+
+      let added = 0;
+      let msg = '';
+      try {
+        if (state.liveFeedUrl) {
+          const res = await fetch(state.liveFeedUrl + '?t=' + Date.now());
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const remoteJobs = Array.isArray(data) ? data : (data.jobs || []);
+          const existingIds = new Set(state.jobs.map(j => j.id));
+
+          remoteJobs.forEach(rj => {
+            if (!rj.id || existingIds.has(rj.id)) return;
+            if (!isValidDeepLink(rj.detailUrl)) return; // כלל QA קשיח
+            state.jobs.unshift({
+              ...rj,
+              status: 'new',
+              notes: '',
+              updatedAt: ''
+            });
+            added++;
+          });
+          msg = `משיכה חיה הצליחה (${remoteJobs.length} נבדקו)`;
+        } else {
+          await new Promise(r => setTimeout(r, 900));
+          const demoNew = {
+            id: 'demo_live_' + new Date().toISOString().slice(0, 10),
+            title: 'ראש אגף בכיר אסטרטגיה ומחקר',
+            org: 'משרד הפנים (נציבות שירות המדינה)',
+            category: 'נציבות שירות המדינה (קבוע)',
+            region: 'ירושלים',
+            seniority: 'בכיר',
+            hasManagement: true,
+            summary: 'גיבוש מדיניות ממשלתית לחיזוק רשויות מקומיות, ניהול צוות של 12 עובדים ועבודה מול הנהלת המשרד.',
+            deadline: '2027-01-18',
+            publishedAt: 'נגרף כרגע',
+            detailUrl: 'https://www.gov.il/BlobFolder/rfp/moi_strategy_head/he/tender_strategy.pdf',
+            status: 'new',
+            notes: '',
+            updatedAt: ''
+          };
+          if (!state.jobs.some(j => j.id === demoNew.id)) {
+            state.jobs.unshift(demoNew);
+            added = 1;
+            msg = 'מצב הדגמה: נוספה משרה חדשה עם קישור PDF';
+          } else {
+            msg = 'מצב הדגמה: אין משרות חדשות (כפילות נמנעה)';
+          }
+        }
+
+        state.lastRun = now;
+        state.logs.unshift({ time: now, type: 'ידני', added, msg });
+        state.logs = state.logs.slice(0, 20);
+        saveState();
+        refreshAll();
+        toast(added > 0 ? `נוספו ${added} משרות חדשות!` : 'הסריקה הסתיימה — אין משרות חדשות.');
+      } catch (err) {
+        state.logs.unshift({ time: now, type: 'ידני', added: 0, msg: 'שגיאה: ' + err.message });
+        saveState();
+        toast('שגיאה במשיכת הנתונים: ' + err.message);
+      }
+
+      startCooldown();
+    }
+
+    function startCooldown() {
+      cooldownLeft = COOLDOWN_SEC;
+      const btn = document.getElementById('scrapeBtn');
+      clearInterval(cooldownInt);
+      cooldownInt = setInterval(() => {
+        cooldownLeft--;
+        if (cooldownLeft <= 0) {
+          clearInterval(cooldownInt);
+          btn.textContent = '🔄 גרוף עכשיו';
+          btn.disabled = !(currentUser && currentUser.role === 'admin');
+        } else {
+          btn.disabled = true;
+          btn.textContent = `⏳ המתן (${cooldownLeft} שנ׳)`;
+        }
+      }, 1000);
+    }
+
+    // ---- Settings Modal ----
+    function renderSettings() {
+      document.getElementById('sFeedUrl').value = state.liveFeedUrl || '';
+
+      const posEntries = Object.entries(state.learnedProfile.positiveWeights)
+        .sort((a, b) => b[1] - a[1]).slice(0, 15);
+      document.getElementById('learnedPosChips').innerHTML = posEntries.length
+        ? posEntries.map(([w, s]) => `<span class="chip">${esc(w)} (+${s})</span>`).join('')
+        : '<span style="color:var(--muted); font-size:0.83rem;">עדיין אין נתוני למידה</span>';
+
+      const doms = state.learnedProfile.suggestedDomains || [];
+      document.getElementById('suggestedDomainsChips').innerHTML = doms.length
+        ? doms.map(d => `<span class="chip chip-dom">${esc(d)}</span>`).join('')
+        : '<span style="color:var(--muted); font-size:0.83rem;">טרם נוספו אתרים חדשים מהזנה ידנית</span>';
+
+      document.getElementById('shortLogsList').innerHTML = state.logs.slice(0, 5)
+        .map(l => `<div style="padding:4px 0; border-bottom:1px dashed var(--border);">
+          <strong>${esc(l.time)}</strong> (${esc(l.type)}) — +${l.added} משרות • ${esc(l.msg)}
+        </div>`).join('') || 'אין רשומות';
+
+      const isAdmin = currentUser && currentUser.role === 'admin';
+      document.getElementById('usersList').innerHTML = state.users.map((u, i) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:4px 0;">
+          <span><strong>${esc(u.username)}</strong> (${u.role === 'admin' ? 'מנהל' : 'צפייה'})</span>
+          ${isAdmin && u.username !== 'asaf' ? `<button class="btn btn-danger-ghost btn-sm" onclick="removeUser(${i})">הסר</button>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function saveFeedUrl() {
+      state.liveFeedUrl = document.getElementById('sFeedUrl').value.trim();
+      saveState();
+      refreshAll();
+      toast(state.liveFeedUrl ? 'כתובת הפיד נשמרה!' : 'עברת למצב הדגמה מקומי');
+    }
+
+    function addUser() {
+      const u = document.getElementById('newU').value.trim();
+      const p = document.getElementById('newP').value;
+      const r = document.getElementById('newR').value;
+      if (!u || !p) return toast('נא למלא שם משתמש וסיסמה');
+      if (state.users.some(x => x.username === u)) return toast('משתמש קיים');
+      state.users.push({ username: u, passHash: hashPass(p), role: r });
+      saveState();
+      document.getElementById('newU').value = '';
+      document.getElementById('newP').value = '';
+      renderSettings();
+      toast('משתמש נוסף');
+    }
+
+    function removeUser(idx) {
+      state.users.splice(idx, 1);
+      saveState();
+      renderSettings();
+    }
+
+    // ---- Exports ----
+    function exportTrackerCSV() {
+      const list = state.jobs.filter(j => j.status === 'applied' || j.status === 'interview');
+      const headers = ['כותרת משרה', 'ארגון', 'אזור', 'שלב', 'תאריך עדכון', 'הערות', 'קישור ישיר'];
+      const rows = list.map(j => [
+        j.title, j.org, j.region,
+        j.status === 'interview' ? 'בראיון' : 'הוגש',
+        j.updatedAt || '', j.notes || '', j.detailUrl || ''
+      ]);
+      const csv = '\uFEFF' + [headers, ...rows]
+        .map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(','))
+        .join('\r\n');
+      downloadBlob(csv, 'text/csv;charset=utf-8;', 'מעקב_הגשות_אסף.csv');
+    }
+
+    function exportLearningProfile() {
+      const payload = {
+        updated_at: new Date().toISOString(),
+        positive_keywords: state.learnedProfile.positiveWeights,
+        negative_keywords: state.learnedProfile.negativeWeights,
+        suggested_domains: state.learnedProfile.suggestedDomains
+      };
+      downloadBlob(JSON.stringify(payload, null, 2), 'application/json', 'profile_config.json');
+      toast('קובץ profile_config.json הורד — העלה אותו לתיקיית data ב-GitHub');
+    }
+
+    function exportBackup() {
+      downloadBlob(JSON.stringify(state, null, 2), 'application/json', 'asaf_jobs_backup.json');
+    }
+
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed.jobs) throw new Error('קובץ לא תקין');
+          state = parsed;
+          saveState();
+          refreshAll();
+          closeModal('settingsModal');
+          toast('הגיבוי שוחזר בהצלחה!');
+        } catch (err) { toast('שגיאה בשחזור: ' + err.message); }
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadBlob(content, type, filename) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function escAttr(s) { return esc(s).replace(/'/g, '&#39;'); }
+  </script>
+</body>
+</html>
